@@ -42,15 +42,15 @@ body {
 }
 .header-inner {
   max-width: 1200px; margin: 0 auto;
-  padding: 0 16px; /*para mover derecha todo el logo*/
+  padding: 16px 24px; /*para mover derecha todo el logo*/
   height: 100%;
   display: flex; align-items: center; justify-content: space-between;
-  gap: 12px;
+  /*gap: 12px;*/
 }
-/*gap: 10px, esta logo h1 se vaya mas a la izquierda o derecha*/
-.logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+/*gap: 1px, esta logo h1 se vaya mas a la izquierda o derecha*/
+.logo { display: flex; align-items: center; gap: 1px; flex-shrink: 0; }
 /*.logo-icon { font-size: 1.6rem; }*/
-.login-icono{ width: 110px; height: auto; display: block; margin: 0 auto -2px;}
+.login-icono{ width: 85px; height: auto; display: block; margin: 0 auto -2px;}
 .logo h1 {
   font-family: 'Playfair Display', serif;
   font-size: 1.3rem; color: var(--accent); line-height: 1.1;
@@ -153,7 +153,7 @@ body {
 .section-header p { color: var(--text-muted); font-size: 0.9rem; }
 
 /* Filtros — scroll horizontal en móvil */
-.filtros {
+/*.filtros {
   display: flex; gap: 8px; overflow-x: auto;
   padding-bottom: 8px; margin-bottom: 24px;
   -webkit-overflow-scrolling: touch;
@@ -172,7 +172,7 @@ body {
 .filtro.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
 /* Grid — 1 col mobile, 2 col tablet, 3+ desktop */
-.productos-grid {
+/*.productos-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 14px;
@@ -180,7 +180,26 @@ body {
 @media (min-width: 500px) { .productos-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 768px) { .productos-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
 @media (min-width: 1024px) { .productos-grid { grid-template-columns: repeat(4, 1fr); } }
+*/
+.filtros {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  justify-content: center; margin-bottom: 36px;
+}
+.filtro {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 24px; padding: 8px 20px;
+  font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+  font-weight: 500; cursor: pointer; color: var(--text-muted);
+  transition: all 0.2s;
+}
+.filtro:hover { border-color: var(--accent); color: var(--accent); }
+.filtro.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
+.productos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 24px;
+}
 /* Card */
 .producto-card {
   background: var(--surface); border-radius: var(--radius);
