@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>Trekkinero - Catálogo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <img src="icono.png" alt="Icono Trekkinero" class="login-icono">
+        <!--<span class="logo-icon">🏔️</span>-->
+        <div>
+          <h1>Trekkinero</h1>
+          <p>Accesorios & Moda</p>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#contacto" class="hide-xs">Contacto</a>
+        <button class="btn-pdf hide-xs" onclick="descargarPDF()">⬇ PDF</button>
+        <button class="btn-admin" id="btnAdminNav" onclick="abrirAdmin()">⚙️ Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <span class="hero-tag">Nueva Colección 2026</span>
+      <h2>Estilo para cada<br/><em>aventura</em></h2>
+      <p>Gorras, sombreros, abrigos y accesorios para trekking y uso diario.</p>
+      <div class="hero-btns">
+        <a href="#catalogo" class="btn-hero">Ver productos</a>
+        <button class="btn-pdf-mobile" onclick="descargarPDF()">⬇ PDF</button>
+          <!-- Logo oculto para generar el PDF -->
+        <img id="LogoTrekk" src="LogoTrekk.png" alt="Logo Trekkineros" style="display:none;">
+      </div>
+    </div>
+    <div class="hero-shapes">
+      <div class="shape s1"></div>
+      <div class="shape s2"></div>
+      <div class="shape s3"></div>
+    </div>
+  </section>
+
+  <!-- CATÁLOGO -->
+  <section id="catalogo" class="catalogo-section">
+    <div class="section-header">
+      <h2>Nuestros Productos</h2>
+      <p>Selecciona una categoría para filtrar</p>
+    </div>
+    <div class="filtros" id="filtrosContainer"></div>
+    <div class="productos-grid" id="productosGrid"></div>
+  </section>
+
+  <!-- MODAL LIGHTBOX FOTOS -->
+  <div class="modal-overlay" id="lightboxModal">
+    <div class="lightbox-box">
+      <button class="modal-close white" onclick="cerrarModal('lightboxModal')">✕</button>
+      <div class="lightbox-img-wrap">
+        <button class="lb-nav lb-prev" onclick="lbNav(-1)">&#8249;</button>
+        <img id="lbImg" src="" alt="Foto del producto"/>
+        <button class="lb-nav lb-next" onclick="lbNav(1)">&#8250;</button>
+      </div>
+      <div class="lb-thumbs" id="lbThumbs"></div>
+      <p class="lb-counter" id="lbCounter"></p>
+    </div>
+  </div>
+
+  <!-- MODAL WHATSAPP -->
+  <div class="modal-overlay" id="waModal">
+    <div class="modal-box">
+      <button class="modal-close" onclick="cerrarModal('waModal')">✕</button>
+      <div class="modal-icon">💬</div>
+      <h3>Pedir por WhatsApp</h3>
+      <!--<p>Producto: <strong id="modalProducto"></strong></p>
+      <p>Precio: <strong id="modalPrecio"></strong></p>-->
+      <!-- Caja de error de validación -->
+       <!-- Vista previa del producto con foto -->
+      <div class="wa-producto-preview" id="waFotoProducto" style="display:none;">
+        <img id="waFotoImg" src="" alt="Foto del producto" style="display:none;"/>
+        <span id="waFotoEmoji" style="display:none; font-size:2.4rem;"></span>
+        <div class="wa-producto-info">
+          <p style="font-size:0.85rem;color:var(--text-muted);">Producto: <strong id="modalProducto" style="color:var(--text);"></strong></p>
+          <p style="font-size:0.85rem;color:var(--text-muted);">Precio: <strong id="modalPrecio" style="color:var(--accent);"></strong></p>
+        </div>
+      </div>
+      <div class="wa-error-box" id="waErrorBox" style="display:none;">
+        <span class="wa-error-icon">⚠️</span>
+        <p id="waErrorMsg"></p>
+      </div>
+
+      <div class="modal-form">
+        <label>Tu nombre: <span class="req">*</span></label>
+        <input type="text" id="clienteNombre" placeholder="Ej: Marty McFly"/>
+        <label>Cantidad: <span class="req">*</span></label>
+        <input type="number" id="clienteCantidad" value="1" min="1"/>
+        <label>Mensaje adicional <span style="font-weight:400;color:var(--text-muted);">(opcional)</span></label>
+        <textarea id="clienteMensaje" placeholder="Estado, Para envíos, consulta..."></textarea>
+      </div>
+      <p class="wa-nota-req"><span class="req">*</span> Campos obligatorios</p>
+      <button class="btn-wa-enviar" onclick="enviarWhatsApp()">Abrir WhatsApp 📲</button>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="login-box">
+      <div class="login-header">
+        <img src="icono.png" alt="Logo Trekkinero" class="login-logo">
+        <!--<span class="login-logo">🏔️</span>-->
+        <h2>Administrador</h2>
+        <p>Trekkinero · Acceso privado</p>
+      </div>
+      <div class="login-form">
+        <div class="form-group">
+          <label>Usuario</label>
+          <input type="text" id="loginUsuario" placeholder="Ingresa tu usuario" autocomplete="username"/>
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <div class="input-pass-wrap">
+            <input type="password" id="loginPassword" placeholder="Ingresa tu contraseña" autocomplete="current-password"/>
+            <button class="toggle-pass" onclick="togglePass()" type="button" id="togglePassBtn">👁</button>
+          </div>
+        </div>
+        <p class="login-error" id="loginError"></p>
+        <button class="btn-login" onclick="intentarLogin()">Ingresar →</button>
+      </div>
+      <p class="login-hint">🔒 Solo personal autorizado</p>
+    </div>
+  </div>
+
+  <!-- PANEL ADMINISTRADOR -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="admin-panel">
+      <div class="admin-header">
+        <div class="admin-title">
+          <span>⚙️</span>
+          <div>
+            <h2>Panel de Administración</h2>
+            <p>TrekKineros · Gestión de productos y métricas</p>
+          </div>
+        </div>
+        <button class="modal-close white" onclick="cerrarModal('adminModal')">✕</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="tab active" onclick="cambiarTab('productos')">📦 Productos</button>
+        <button class="tab" onclick="cambiarTab('metricas')">📊 Métricas</button>
+        <button class="tab" onclick="cambiarTab('ventas')">💰 Ventas</button>
+      </div>
+
+      <!-- TAB PRODUCTOS -->
+      <div class="tab-content" id="tab-productos">
+        <div class="admin-toolbar">
+          <h3>Gestión de Productos</h3>
+          <button class="btn-agregar" onclick="abrirFormProducto()">+ Agregar</button>
+        </div>
+
+        <!-- Formulario -->
+        <div class="form-producto" id="formProducto" style="display:none;">
+          <h4 id="formTitulo">➕ Nuevo Producto</h4>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Nombre del producto *</label>
+              <input type="text" id="fpNombre" placeholder="Ej: Gorra Clásica"/>
+            </div>
+            <div class="form-group">
+              <label>Categoría *</label>
+              <select id="fpCategoria">
+                <option value="gorras">Gorras</option>
+                <option value="sombreros">Sombreros</option>
+                <option value="abrigos">Abrigos</option>
+                <option value="cinturones">Cinturones</option>
+                <option value="otros">Otros</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Precio (Bs.) *</label>
+              <input type="number" id="fpPrecio" placeholder="Ej: 150" min="0"/>
+            </div>
+            <div class="form-group">
+              <label>Emoji (sin foto)</label>
+              <input type="text" id="fpEmoji" placeholder="🛍️" maxlength="4"/>
+            </div>
+            <div class="form-group">
+              <label>Color de fondo</label>
+              <input type="color" id="fpColor" value="#7a9e7e"/>
+            </div>
+             <div class="form-group">
+              <label>Talla *</label>
+              <input id="fpTalla" placeholder="Describe la Talla..."/>
+            </div>
+            <div class="form-group full">
+              <label>Descripción *</label>
+              <textarea id="fpDescripcion" placeholder="Describe el producto..."></textarea>
+            </div>
+
+            <!-- SECCIÓN FOTOS -->
+            <div class="form-group full">
+              <label>📷 Fotos del producto <span class="label-hint">(máx. 5 fotos · JPG/PNG · recomendado 800×800px)</span></label>
+              <div class="foto-uploader" id="fotoUploader">
+                <div class="foto-drop-area" id="fotoDropArea" onclick="document.getElementById('fotoInput').click()">
+                  <span class="foto-drop-icon">📷</span>
+                  <p>Toca para agregar fotos</p>
+                  <small>Puedes subir hasta 5 imágenes</small>
+                </div>
+                <input type="file" id="fotoInput" accept="image/*" multiple style="display:none" onchange="onFotosSelected(event)"/>
+                <div class="foto-preview-grid" id="fotoPreviewGrid"></div>
+                <p class="foto-count" id="fotoCount"></p>
+              </div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-cancelar" onclick="cancelarForm()">Cancelar</button>
+            <button class="btn-guardar" onclick="guardarProducto()">💾 Guardar</button>
+          </div>
+        </div>
+
+        <!-- Tabla -->
+        <div class="tabla-productos">
+          <table id="tablaAdmin">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th class="hide-xs">Categoría</th>
+                 <th>Talla</th>
+                <th>Precio</th>
+                <th class="hide-xs">Pedidos</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tablaAdminBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB MÉTRICAS -->
+      <div class="tab-content" id="tab-metricas" style="display:none;">
+        <h3 style="margin-bottom:20px;">📊 Métricas de Ventas</h3>
+        <div class="metricas-cards" id="metricasCards"></div>
+        <div class="graficas-grid">
+          <div class="grafica-box">
+            <h4>Pedidos por Producto</h4>
+            <canvas id="chartPedidos"></canvas>
+          </div>
+          <div class="grafica-box">
+            <h4>Ingresos por Categoría</h4>
+            <canvas id="chartCategorias"></canvas>
+          </div>
+          <div class="grafica-box full">
+            <h4>Historial de Ventas</h4>
+            <canvas id="chartHistorial"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB VENTAS -->
+      <div class="tab-content" id="tab-ventas" style="display:none;">
+        <h3 style="margin-bottom:8px;">💰 Registrar Venta</h3>
+        <p style="color:var(--text-muted);margin-bottom:20px;font-size:0.88rem;">Registra ventas concretadas para mantener tus métricas actualizadas.</p>
+        <div class="form-venta">
+          <div class="form-group">
+            <label>Producto *</label>
+            <select id="ventaProducto"></select>
+          </div>
+          <div class="form-group">
+            <label>Cantidad *</label>
+            <input type="number" id="ventaCantidad" value="1" min="1"/>
+          </div>
+          <div class="form-group">
+            <label>Cliente (opcional)</label>
+            <input type="text" id="ventaCliente" placeholder="Nombre del cliente"/>
+          </div>
+          <div class="form-group">
+            <label>Fecha</label>
+            <input type="date" id="ventaFecha"/>
+          </div>
+          <div class="form-group full">
+            <label>Nota (opcional)</label>
+            <textarea id="ventaNota" placeholder="Observaciones..."></textarea>
+          </div>
+          <div class="full">
+            <button class="btn-guardar" onclick="registrarVenta()" style="width:100%;">✅ Registrar Venta</button>
+          </div>
+        </div>
+
+        <div style="margin-top:28px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <h4>Historial de ventas</h4>
+            <button class="btn-cancelar" onclick="limpiarHistorial()" style="font-size:0.8rem;">🗑 Limpiar todo</button>
+          </div>
+          <div class="tabla-productos">
+            <table>
+              <thead><tr><th>Fecha</th><th>Producto</th><th>Cant.</th><th>Total</th><th class="hide-xs">Cliente</th><th></th></tr></thead>
+              <tbody id="historialBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer id="contacto" class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span>🏔️ Trekkinero</span>
+        <p>A la cima con estilo</p>
+        <!--<p>Calidad y estilo para cada aventura</p>-->
+      </div>
+      <div class="footer-info">
+        <p>📍 Scz, Bolivia</p>
+        <p>📱 WhatsApp: +591 68773185</p>
+        <p>📧 trekstyle@email.com</p>
+      </div>
+    </div>
+    <div class="footer-copy">© 2026 Trekkinero · Todos los derechos reservados</div>
+  </footer>
+
+  
+  <script src="app.js"></script>
+</body>
+</html>
